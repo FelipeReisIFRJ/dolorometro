@@ -1,6 +1,0 @@
-{
-  "name": "DolorÔmetro Educacional",
-  "description": "Um aplicativo interativo para educação em dor crônica, simulando uma jornada de recuperação através de conhecimento e mudança de atitudes.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

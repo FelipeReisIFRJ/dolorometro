@@ -1,20 +1,20 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# DolorÔmetro digital
 
-# Run and deploy your AI Studio app
+Versão digital do jogo de tabuleiro **DolorÔmetro** (educação em dor, PED · IFRJ/UNISUAM).
+Cartas de verdadeiro ou falso em 6 domínios movem um marcador numa escala de dor de 0 a 10.
 
-This contains everything you need to run your app locally.
+- **Com o profissional:** ele registra as respostas do paciente ou do grupo (jogadores opcionais, pular, desfazer).
+- **Sozinho:** o paciente responde e lê uma explicação após cada carta.
+- Resumo final com acertos por domínio, por jogador e afirmativas erradas. Nada é salvo nem enviado.
 
-View your app in AI Studio: https://ai.studio/apps/d6c81a3f-51d8-4493-b85f-cec2f550b3c4
+Página estática em um único arquivo (`index.html`), sem servidor nem dependências.
 
-## Run Locally
+## Publicar
+GitHub Pages: *Settings → Pages → Deploy from a branch → `main` / root*.
 
-**Prerequisites:**  Node.js
+## Editar cartas e explicações
+1. Edite `dados/cartas.json` (texto original das cartas) e `dados/explicacoes.json` (revisões de texto e explicações).
+2. Rode `python3 build.py` para gerar o `index.html`.
+3. Faça commit dos dados e do `index.html`.
 
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+> As explicações e as 6 revisões de cartas em `dados/explicacoes.json` são rascunho e aguardam validação do PED.

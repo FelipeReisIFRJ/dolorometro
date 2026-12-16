@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DolorÔmetro digital</title>
+<meta name="claude:search" content="Versão digital de um jogo de tabuleiro de educação em dor: cartas com afirmativas de verdadeiro ou falso movem um marcador numa escala de dor de 0 a 10. Pode ser conduzido por um profissional de saúde com um paciente ou um grupo, ou jogado sozinho com explicações após cada resposta. Termômetro colorido, cartas por domínio e resumo de erros ao final.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1b1d21,#eef0f3);--mute:light-dark(#5b6170,#a5abb8);--panel:light-dark(#f3f5f7,#1c2026);--line:light-dark(#dde1e6,#2c323b);--main:#e2453c;--sup:light-dark(#0e7c86,#3fb7c1);--ok:#1f9d55;--bad:#d64545}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid transparent;padding:10px 18px;font-weight:800}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--sup);outline-offset:2px}
+.btn{background:var(--main);color:#fff}.btn2{background:transparent;color:var(--ink);border-color:var(--line)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--main);color:#fff}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:14px}
+header h1{font-size:clamp(30px,5vw,44px)}
+header p{margin:0;opacity:.92;font-weight:600}
+header .grow{flex:1}
+</style>
+<header><div class="wrap"><div class="grow"><h1>DolorÔmetro</h1><p>Jogo de educação em dor · PED</p></div><button class="btn2 hide" id="sair" style="color:#fff;border-color:#ffffff80">Encerrar</button></div></header>
+
+<style>
+#setup{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.box{background:var(--panel);border-radius:18px;padding:18px;display:grid;gap:12px;align-content:start}
+.box h2{font-size:26px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer;font-weight:700}
+.opt input{width:22px;height:22px;accent-color:var(--main)}
+.opt small{display:block;font-weight:600;color:var(--mute)}
+.opt .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1;accent-color:var(--main);height:44px}
+input[type=text]{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.big{font:800 34px "Baloo 2",sans-serif;color:var(--main);width:2ch;text-align:center}
+.note{font-size:14px;color:var(--mute);margin:0}
+#go{font-size:20px;padding:14px 28px}
+</style>
+<main class="wrap" id="tela-setup">
+<div id="setup">
+ <section class="box">
+  <h2>Como vai jogar?</h2>
+  <div class="opts">
+   <label class="opt"><input type="radio" name="modo" value="mediado" id="m-med" checked><span>Com o profissional<small>Você lê as cartas e registra a resposta do paciente ou do grupo</small></span></label>
+   <label class="opt"><input type="radio" name="modo" value="sozinho" id="m-solo"><span>Sozinho<small>O paciente responde e lê a explicação de cada carta</small></span></label>
+  </div>
+  <h2>Personagem</h2>
+  <div class="opts">
+   <label class="opt"><input type="radio" name="pers" value="alice" id="p-alice" checked><span>Dona Alice</span></label>
+   <label class="opt"><input type="radio" name="pers" value="oscar" id="p-oscar"><span>Sr. Oscar</span></label>
+  </div>
+ </section>
+ <section class="box">
+  <h2>Domínios</h2>
+  <div class="opts" id="doms"></div>
+  <div class="row"><button class="btn2" id="todos" type="button">Marcar todos</button><span class="note" id="ncartas"></span></div>
+ </section>
+ <section class="box">
+  <h2>Intensidade inicial</h2>
+  <div class="row"><input type="range" min="1" max="10" value="8" id="inicio" aria-label="Intensidade inicial"><span class="big" id="inicio-v">8</span></div>
+  <p class="note">O manual sugere 8. Se achar pertinente, use a intensidade que o próprio paciente relatou.</p>
+  <div id="grupo-box" class="opts">
+   <h2>Jogadores (opcional)</h2>
+   <input type="text" id="jogadores" placeholder="Nomes separados por vírgula: Ana, João, Maria">
+   <p class="note">Com nomes, as cartas passam de um em um e o resumo final mostra os erros de cada pessoa. Sem nomes, o grupo responde junto. Nada é guardado depois que a página fecha.</p>
+  </div>
+  <label class="opt"><input type="checkbox" id="voz"><span>Ler as cartas em voz alta<small>Usa a voz do próprio aparelho</small></span></label>
+  <button class="btn" id="go" type="button">Começar</button>
+ </section>
+</div>
+</main>
+
+<style>
+#tela-intro .box{max-width:760px;margin:20px auto;font-size:20px}
+#tela-intro h2{font-size:clamp(30px,5vw,42px)}
+</style>
+<main class="wrap hide" id="tela-intro"><section class="box"><h2 id="intro-t"></h2><p id="intro-p"></p><div class="row"><button class="btn" id="intro-go" style="font-size:20px">Ver a primeira carta</button><button class="btn2" id="intro-ouvir">Ouvir</button></div></section></main>
+
+<style>
+#tela-jogo{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:start}
+.meter{position:sticky;top:12px;display:grid;gap:8px;justify-items:center;background:var(--panel);border-radius:20px;padding:14px 10px}
+.meter b{font:800 15px Nunito;color:var(--mute)}
+.scale{display:flex;flex-direction:column-reverse;gap:4px;width:100%}
+.cell{height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;opacity:.35;transition:opacity .3s,transform .3s}
+.cell.on{opacity:1;transform:scale(1.12);box-shadow:0 0 0 3px var(--ink)}
+.face{width:76px;height:76px}
+.lvl{font:800 40px "Baloo 2";line-height:1}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-weight:700;margin-bottom:10px}
+.vez{color:var(--sup)}
+.card{border-radius:24px;padding:6px;background:var(--dc,#888)}
+.card .in{background:var(--bg);border-radius:19px;padding:22px clamp(18px,4vw,40px);display:grid;gap:18px}
+.chead{display:flex;align-items:center;gap:12px}
+.val{width:44px;height:44px;border-radius:50%;background:var(--dc);color:#fff;font:800 24px "Baloo 2";display:grid;place-items:center;flex:none}
+.dom{font-weight:800;color:var(--dc);font-size:18px;flex:1}
+.afirm{font:700 clamp(24px,3.6vw,36px)/1.25 Nunito;margin:6px 0}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ans button{font-size:clamp(18px,2.6vw,24px);padding:18px 10px;color:#fff}
+.bV{background:var(--ok)}.bF{background:var(--bad)}
+.ans .q{grid-column:1/-1;margin:0;color:var(--mute);font-weight:700}
+.fb{border-radius:16px;padding:16px 18px;display:grid;gap:8px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))}.fb.bad{background:color-mix(in srgb,var(--bad) 16%,var(--bg))}
+.fb h3{font-size:28px}
+.fb p{margin:0}
+.fb .lab{font-size:14px;font-weight:800;color:var(--mute)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .btn{flex:1;font-size:20px}
+@media(max-width:700px){#tela-jogo{grid-template-columns:minmax(0,1fr)}.meter{position:static;grid-template-columns:auto 1fr auto;align-items:center}.meter b{grid-column:1/-1}.scale{flex-direction:row;gap:3px}.cell{height:34px;flex:1;font-size:13px}.face{width:56px;height:56px}}
+</style>
+<main class="wrap hide" id="tela-jogo">
+ <aside class="meter" aria-label="DolorÔmetro"><b id="m-nome"></b><svg class="face" id="face" viewBox="0 0 100 100" aria-hidden="true"></svg><div class="scale" id="scale"></div><div class="lvl" id="lvl"></div></aside>
+ <section>
+  <div class="top"><span id="prog"></span><span class="vez" id="vez"></span></div>
+  <div class="card" id="card"><div class="in">
+   <div class="chead"><span class="val" id="c-val"></span><span class="dom" id="c-dom"></span><button class="btn2" id="ouvir">Ouvir</button></div>
+   <p class="afirm" id="c-txt"></p>
+   <div class="ans" id="ans"><p class="q" id="ans-q"></p><button class="bV" id="bV">VERDADEIRO</button><button class="bF" id="bF">FALSO</button></div>
+   <div class="fb hide" id="fb"><h3 id="fb-t"></h3><p id="fb-r"></p><p class="lab" id="fb-lab"></p><p id="fb-x"></p></div>
+   <div class="acts"><button class="btn hide" id="prox">Próxima carta</button><button class="btn2" id="pular">Pular carta</button><button class="btn2 hide" id="desfazer">Desfazer</button></div>
+  </div></div>
+ </section>
+</main>
+
+<style>
+#tela-fim{display:grid;gap:20px}
+.hero{background:var(--panel);border-radius:22px;padding:24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.hero h2{font-size:clamp(32px,5vw,50px)}
+.hero .face{width:110px;height:110px}
+.hero p{margin:6px 0 0;font-size:19px}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-weight:700}
+.bar .t{background:var(--panel);border-radius:8px;height:26px;overflow:hidden}
+.bar .f{height:100%;background:var(--dc)}
+.bar span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.err{display:grid;gap:10px;padding:0;list-style:none;margin:0}
+.err li{border-inline-start:6px solid var(--dc);background:var(--panel);border-radius:10px;padding:12px 14px}
+.err small{color:var(--mute);font-weight:700;display:block}
+#tela-fim h3{font-size:28px;margin-bottom:10px}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .t{grid-column:1/-1;grid-row:2}.hero{grid-template-columns:1fr}}
+</style>
+<main class="wrap hide" id="tela-fim">
+ <section class="hero"><svg class="face" id="f-face" viewBox="0 0 100 100" aria-hidden="true"></svg><div><h2 id="f-t"></h2><p id="f-p"></p></div></section>
+ <section><h3>Acertos por domínio</h3><div class="bars" id="f-bars"></div></section>
+ <section id="f-jog-box"><h3>Por jogador</h3><div class="bars" id="f-jog"></div></section>
+ <section><h3 id="f-err-t">Para conversar: afirmativas que o paciente errou</h3><ul class="err" id="f-err"></ul></section>
+ <p class="note">Este resumo orienta a conversa de educação em dor. Não é um escore clínico validado.</p>
+ <div class="acts"><button class="btn" id="novo">Nova partida</button><button class="btn2" id="copiar">Copiar resumo</button><span class="note" id="copiado"></span></div>
+</main>
+
+<script>
+{
+const DATA = /*DATA*/;
+const DOM = {
+  "CONHECIMENTO":{n:"Neurofisiologia da dor",c:"#2f8f3a"},
+  "ATITUDES":{n:"Atitudes frente à dor",c:"#9b2f63"},
+  "CINESIOFOBIA":{n:"Cinesiofobia",c:"#e07a10"},
+  "CATASTROFISMO":{n:"Catastrofização",c:"#d33a3a"},
+  "ACEITAÇÃO":{n:"Aceitação",c:"#13897b"},
+  "ANSIEDADE":{n:"Ansiedade e depressão",c:"#2c6aa3"}
+};
+const CARDS = Object.fromEntries(DATA.map(c=>[c.id,c]));
+const COR = i=>`hsl(${120-i*12} 72% ${i>6?46:40}%)`;
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m]);
+let S;
+
+function novoEstado(){return {tela:"setup",cfg:null,deck:[],pos:0,nivel:8,hist:[],rev:false};}
+
+/* ---------- setup ---------- */
+$("doms").innerHTML = Object.entries(DOM).map(([k,d])=>{
+  const n = DATA.filter(c=>c.dominio===k).length;
+  return `<label class="opt"><input type="checkbox" value="${k}" id="d-${k.slice(0,3)}" checked><span class="dot" style="background:${d.c}"></span><span>${d.n}<small>${n} cartas</small></span></label>`;
+}).join("");
+const domsSel = ()=>[...document.querySelectorAll("#doms input:checked")].map(i=>i.value);
+function contar(){
+  const n = DATA.filter(c=>domsSel().includes(c.dominio)).length;
+  $("ncartas").textContent = n ? `${n} cartas na partida` : "Escolha ao menos um domínio";
+  $("go").disabled = !n;
+}
+$("doms").addEventListener("change",contar);
+$("todos").onclick = ()=>{document.querySelectorAll("#doms input").forEach(i=>i.checked=true);contar();};
+$("inicio").oninput = e=>$("inicio-v").textContent=e.target.value;
+document.querySelectorAll("[name=modo]").forEach(r=>r.onchange=()=>$("grupo-box").classList.toggle("hide",$("m-solo").checked));
+contar();
+
+$("go").onclick = ()=>{
+  const cfg = {
+    modo: $("m-solo").checked?"sozinho":"mediado",
+    pers: $("p-oscar").checked?"oscar":"alice",
+    doms: domsSel(),
+    inicio: +$("inicio").value,
+    jog: $("m-solo").checked?[]:$("jogadores").value.split(",").map(s=>s.trim()).filter(Boolean),
+    voz: $("voz").checked
+  };
+  const deck = DATA.filter(c=>cfg.doms.includes(c.dominio)).map(c=>c.id);
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  S = {tela:"intro",cfg,deck,pos:0,nivel:cfg.inicio,hist:[],rev:false};
+  render();
+  if(cfg.voz) falar($("intro-p").textContent);
+};
+
+/* ---------- voz ---------- */
+const temVoz = "speechSynthesis" in window;
+function falar(t){
+  if(!temVoz) return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=.92;
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("pt"));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}
+}
+if(!temVoz){$("voz").closest("label").classList.add("hide");$("ouvir").classList.add("hide");$("intro-ouvir").classList.add("hide");}
+
+/* ---------- rosto e escala ---------- */
+function rosto(svg,n){
+  const c = COR(n), k = (5-n)/5; // +1 feliz, -1 dor
+  const my = 70, ctl = my + k*20;
+  const sob = n>=7 ? `<path d="M30 34 L42 39 M70 34 L58 39" stroke="#1b1d21" stroke-width="5" stroke-linecap="round"/>` : "";
+  svg.innerHTML = `<circle cx="50" cy="50" r="46" fill="${c}"/>${sob}<circle cx="36" cy="45" r="6" fill="#1b1d21"/><circle cx="64" cy="45" r="6" fill="#1b1d21"/><path d="M30 ${my} Q50 ${ctl} 70 ${my}" fill="none" stroke="#1b1d21" stroke-width="6" stroke-linecap="round"/>`;
+}
+$("scale").innerHTML = Array.from({length:11},(_,i)=>`<div class="cell" style="background:${COR(i)}">${i}</div>`).join("");
+
+/* ---------- textos ---------- */
+const P = ()=>S.cfg.pers==="oscar"
+  ? {nome:"Sr. Oscar",ele:"Ele",o:"o",ajude:"ajudá-lo"}
+  : {nome:"Dona Alice",ele:"Ela",o:"a",ajude:"ajudá-la"};
+const jogadorDa = i=>S.cfg.jog.length?S.cfg.jog[i%S.cfg.jog.length]:"";
+
+/* ---------- jogo ---------- */
+function responder(v){
+  if(S.rev) return;
+  const c = CARDS[S.deck[S.pos]], ok = v===c.resposta;
+  const bruto = ok?-c.valor:c.valor, antes = S.nivel;
+  S.nivel = Math.max(0,Math.min(10,S.nivel+bruto));
+  S.hist.push({id:c.id,resp:v,ok,bruto,antes,j:jogadorDa(S.pos)});
+  S.rev = true; render();
+}
+$("bV").onclick = ()=>responder(true);
+$("bF").onclick = ()=>responder(false);
+$("prox").onclick = avancar;
+$("pular").onclick = ()=>{S.hist.push({id:S.deck[S.pos],pulou:true,antes:S.nivel,j:jogadorDa(S.pos)});avancar();};
+function avancar(){S.pos++;S.rev=false;if(S.pos>=S.deck.length)S.tela="fim";render();lerCarta();}
+$("desfazer").onclick = ()=>{
+  const h = S.hist.pop(); if(!h) return;
+  S.nivel = h.antes;
+  if(S.rev){S.rev=false;} else {S.pos--;S.rev=false;}
+  render();
+};
+$("intro-go").onclick = ()=>{S.tela="jogo";render();lerCarta();};
+$("intro-ouvir").onclick = ()=>falar($("intro-p").textContent);
+$("ouvir").onclick = ()=>falar($("c-txt").textContent);
+$("sair").onclick = ()=>{S.tela="fim";S.rev=false;render();};
+$("novo").onclick = ()=>{S=novoEstado();render();};
+function lerCarta(){if(S.tela==="jogo"&&S.cfg.voz)falar(CARDS[S.deck[S.pos]].texto);}
+
+/* ---------- resumo ---------- */
+function resumo(){
+  const resp = S.hist.filter(h=>!h.pulou);
+  const porDom = S.cfg.doms.map(k=>{const r=resp.filter(h=>CARDS[h.id].dominio===k);return {k,ac:r.filter(h=>h.ok).length,n:r.length};});
+  const porJog = S.cfg.jog.map(j=>{const r=resp.filter(h=>h.j===j);return {k:j,ac:r.filter(h=>h.ok).length,n:r.length};});
+  const erros = resp.filter(h=>!h.ok);
+  const mov = resp.reduce((s,h)=>s+h.bruto,0);
+  return {resp,porDom,porJog,erros,mov};
+}
+$("copiar").onclick = async ()=>{
+  const r = resumo(), p = P();
+  const linhas = [`DolorÔmetro · ${p.nome} · início ${S.cfg.inicio} → final ${S.nivel}`,
+    `Respondidas: ${r.resp.length} de ${S.deck.length}`, "",
+    "Acertos por domínio:", ...r.porDom.map(d=>`- ${DOM[d.k].n}: ${d.ac}/${d.n}`),
+    ...(r.porJog.length?["","Por jogador:",...r.porJog.map(d=>`- ${d.k}: ${d.ac}/${d.n}`)]:[]),
+    "","Afirmativas erradas:", ...r.erros.map(h=>{const c=CARDS[h.id];return `- [${DOM[c.dominio].n}]${h.j?" ("+h.j+")":""} ${c.texto} → correta: ${c.resposta?"VERDADEIRO":"FALSO"}`;})];
+  try{await navigator.clipboard.writeText(linhas.join("\n"));$("copiado").textContent="Resumo copiado.";}
+  catch(e){$("copiado").textContent="Não foi possível copiar neste navegador.";}
+};
+
+/* ---------- render ---------- */
+function barra(d,cor){const pc=d.n?Math.round(d.ac/d.n*100):0;
+  return `<div class="bar" style="--dc:${cor}"><span>${esc(d.nome)}</span><div class="t"><div class="f" style="width:${pc}%"></div></div><span>${d.ac}/${d.n}</span></div>`;}
+
+function render(){
+  for(const t of ["setup","intro","jogo","fim"]) $("tela-"+t).classList.toggle("hide",S.tela!==t);
+  $("sair").classList.toggle("hide",S.tela!=="jogo");
+  if(S.tela==="setup"){contar();return;}
+  const p = P();
+  if(S.tela==="intro"){
+    $("intro-t").textContent = p.o==="a"?`Esta é a ${p.nome}`:`Este é o ${p.nome}`;
+    $("intro-p").textContent = `${p.ele} está com uma dor muito intensa. Quando perguntaram sobre a sua dor, ${p.ele.toLowerCase()} disse que ela tem intensidade ${S.cfg.inicio} numa escala de 0 a 10. Essa dor está limitando muito as suas atividades do dia a dia, e ${p.ele.toLowerCase()} tem muitas dúvidas sobre como diminuir a dor e voltar a fazer suas atividades. Você pode ${p.ajude} respondendo se cada afirmação é verdadeira ou falsa. A cada acerto, a dor d${p.o} ${p.nome} diminui.`;
+    return;
+  }
+  if(S.tela==="jogo"){
+    const c = CARDS[S.deck[S.pos]], d = DOM[c.dominio], med = S.cfg.modo==="mediado";
+    $("m-nome").textContent = p.nome;
+    rosto($("face"),S.nivel);
+    document.querySelectorAll("#scale .cell").forEach((e,i)=>e.classList.toggle("on",i===S.nivel));
+    $("lvl").textContent = S.nivel;
+    $("prog").textContent = `Carta ${S.pos+1} de ${S.deck.length}`;
+    const j = jogadorDa(S.pos); $("vez").textContent = j?`Vez de ${j}`:"";
+    $("card").style.setProperty("--dc",d.c);
+    $("c-val").textContent = c.valor; $("c-dom").textContent = d.n; $("c-txt").textContent = c.texto;
+    $("ans").classList.toggle("hide",S.rev);
+    $("ans-q").textContent = med?"O que o paciente respondeu?":"Esta afirmação é verdadeira ou falsa?";
+    $("fb").classList.toggle("hide",!S.rev);
+    $("prox").classList.toggle("hide",!S.rev);
+    $("pular").classList.toggle("hide",S.rev||!med);
+    $("desfazer").classList.toggle("hide",!med||!S.hist.length);
+    $("prox").textContent = S.pos+1>=S.deck.length?"Ver resultado":"Próxima carta";
+    if(S.rev){
+      const h = S.hist[S.hist.length-1], fb=$("fb");
+      fb.className = "fb "+(h.ok?"ok":"bad");
+      $("fb-t").textContent = h.ok?`Acertou! A dor desce ${c.valor} ${c.valor>1?"casas":"casa"}.`:`Não foi dessa vez. A dor sobe ${c.valor} ${c.valor>1?"casas":"casa"}.`;
+      $("fb-r").textContent = `A afirmação é ${c.resposta?"VERDADEIRA":"FALSA"}.`;
+      $("fb-lab").textContent = med?"Para conversar com o paciente":"Por quê?";
+      $("fb-x").textContent = c.explicacao||"";
+    }
+    return;
+  }
+  if(S.tela==="fim"){
+    const r = resumo(), venceu = S.nivel<S.cfg.inicio;
+    rosto($("f-face"),S.nivel);
+    $("f-t").textContent = venceu?`Você ajudou ${p.nome}!`:(r.resp.length?`${p.nome} ainda precisa de ajuda`:"Partida encerrada");
+    const extra = r.mov< -(S.cfg.inicio) ? ` As respostas certas teriam descido ${-r.mov} casas: mais do que a escala comporta.`:"";
+    $("f-p").textContent = `A dor começou em ${S.cfg.inicio} e terminou em ${S.nivel}. Foram ${r.resp.length} cartas respondidas de ${S.deck.length}.${extra}`;
+    $("f-bars").innerHTML = r.porDom.map(d=>barra({...d,nome:DOM[d.k].n},DOM[d.k].c)).join("");
+    $("f-jog-box").classList.toggle("hide",!r.porJog.length);
+    $("f-jog").innerHTML = r.porJog.map(d=>barra({...d,nome:d.k},"var(--sup)")).join("");
+    $("f-err-t").textContent = r.erros.length?(S.cfg.modo==="mediado"?"Para conversar: afirmativas que o paciente errou":"Afirmativas para rever"):"Nenhuma afirmativa errada";
+    $("f-err").innerHTML = r.erros.map(h=>{const c=CARDS[h.id];
+      return `<li style="--dc:${DOM[c.dominio].c}"><small>${esc(DOM[c.dominio].n)}${h.j?" · "+esc(h.j):""} · correta: ${c.resposta?"VERDADEIRO":"FALSO"}</small>${esc(c.texto)}${c.explicacao?`<br><small style="font-weight:600">${esc(c.explicacao)}</small>`:""}</li>`;}).join("");
+  }
+}
+
+window.claude?.hot?.snapshot?.(()=>S);
+const start = d=>{S = (d&&d.tela)?d:novoEstado(); render();};
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

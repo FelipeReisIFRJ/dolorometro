@@ -1,32 +1,346 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DolorÔmetro</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f8fafc;
-    }
-  </style>
-<script type="importmap">
-{
-  "imports": {
-    "react/": "https://esm.sh/react@^19.2.4/",
-    "react": "https://esm.sh/react@^19.2.4",
-    "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.4/"
-  }
-}
-</script>
-<link rel="stylesheet" href="/index.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DolorÔmetro digital</title>
+<meta name="claude:search" content="Versão digital de um jogo de tabuleiro de educação em dor: cartas com afirmativas de verdadeiro ou falso movem um marcador numa escala de dor de 0 a 10. Pode ser conduzido por um profissional de saúde com um paciente ou um grupo, ou jogado sozinho com explicações após cada resposta. Termômetro colorido, cartas por domínio e resumo de erros ao final.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1b1d21,#eef0f3);--mute:light-dark(#5b6170,#a5abb8);--panel:light-dark(#f3f5f7,#1c2026);--line:light-dark(#dde1e6,#2c323b);--main:#e2453c;--sup:light-dark(#0e7c86,#3fb7c1);--ok:#1f9d55;--bad:#d64545}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid transparent;padding:10px 18px;font-weight:800}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--sup);outline-offset:2px}
+.btn{background:var(--main);color:#fff}.btn2{background:transparent;color:var(--ink);border-color:var(--line)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <div id="root"></div>
-<script type="module" src="/index.tsx"></script>
+
+<style>
+header{background:var(--main);color:#fff}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:14px}
+header h1{font-size:clamp(30px,5vw,44px)}
+header p{margin:0;opacity:.92;font-weight:600}
+header .grow{flex:1}
+</style>
+<header><div class="wrap"><div class="grow"><h1>DolorÔmetro</h1><p>Jogo de educação em dor · PED</p></div><button class="btn2 hide" id="sair" style="color:#fff;border-color:#ffffff80">Encerrar</button></div></header>
+
+<style>
+#setup{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.box{background:var(--panel);border-radius:18px;padding:18px;display:grid;gap:12px;align-content:start}
+.box h2{font-size:26px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer;font-weight:700}
+.opt input{width:22px;height:22px;accent-color:var(--main)}
+.opt small{display:block;font-weight:600;color:var(--mute)}
+.opt .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1;accent-color:var(--main);height:44px}
+input[type=text]{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.big{font:800 34px "Baloo 2",sans-serif;color:var(--main);width:2ch;text-align:center}
+.note{font-size:14px;color:var(--mute);margin:0}
+#go{font-size:20px;padding:14px 28px}
+</style>
+<main class="wrap" id="tela-setup">
+<div id="setup">
+ <section class="box">
+  <h2>Como vai jogar?</h2>
+  <div class="opts">
+   <label class="opt"><input type="radio" name="modo" value="mediado" id="m-med" checked><span>Com o profissional<small>Você lê as cartas e registra a resposta do paciente ou do grupo</small></span></label>
+   <label class="opt"><input type="radio" name="modo" value="sozinho" id="m-solo"><span>Sozinho<small>O paciente responde e lê a explicação de cada carta</small></span></label>
+  </div>
+  <h2>Personagem</h2>
+  <div class="opts">
+   <label class="opt"><input type="radio" name="pers" value="alice" id="p-alice" checked><span>Dona Alice</span></label>
+   <label class="opt"><input type="radio" name="pers" value="oscar" id="p-oscar"><span>Sr. Oscar</span></label>
+  </div>
+ </section>
+ <section class="box">
+  <h2>Domínios</h2>
+  <div class="opts" id="doms"></div>
+  <div class="row"><button class="btn2" id="todos" type="button">Marcar todos</button><span class="note" id="ncartas"></span></div>
+ </section>
+ <section class="box">
+  <h2>Intensidade inicial</h2>
+  <div class="row"><input type="range" min="1" max="10" value="8" id="inicio" aria-label="Intensidade inicial"><span class="big" id="inicio-v">8</span></div>
+  <p class="note">O manual sugere 8. Se achar pertinente, use a intensidade que o próprio paciente relatou.</p>
+  <div id="grupo-box" class="opts">
+   <h2>Jogadores (opcional)</h2>
+   <input type="text" id="jogadores" placeholder="Nomes separados por vírgula: Ana, João, Maria">
+   <p class="note">Com nomes, as cartas passam de um em um e o resumo final mostra os erros de cada pessoa. Sem nomes, o grupo responde junto. Nada é guardado depois que a página fecha.</p>
+  </div>
+  <label class="opt"><input type="checkbox" id="voz"><span>Ler as cartas em voz alta<small>Usa a voz do próprio aparelho</small></span></label>
+  <button class="btn" id="go" type="button">Começar</button>
+ </section>
+</div>
+</main>
+
+<style>
+#tela-intro .box{max-width:760px;margin:20px auto;font-size:20px}
+#tela-intro h2{font-size:clamp(30px,5vw,42px)}
+</style>
+<main class="wrap hide" id="tela-intro"><section class="box"><h2 id="intro-t"></h2><p id="intro-p"></p><div class="row"><button class="btn" id="intro-go" style="font-size:20px">Ver a primeira carta</button><button class="btn2" id="intro-ouvir">Ouvir</button></div></section></main>
+
+<style>
+#tela-jogo{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:start}
+.meter{position:sticky;top:12px;display:grid;gap:8px;justify-items:center;background:var(--panel);border-radius:20px;padding:14px 10px}
+.meter b{font:800 15px Nunito;color:var(--mute)}
+.scale{display:flex;flex-direction:column-reverse;gap:4px;width:100%}
+.cell{height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;opacity:.35;transition:opacity .3s,transform .3s}
+.cell.on{opacity:1;transform:scale(1.12);box-shadow:0 0 0 3px var(--ink)}
+.face{width:76px;height:76px}
+.lvl{font:800 40px "Baloo 2";line-height:1}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-weight:700;margin-bottom:10px}
+.vez{color:var(--sup)}
+.card{border-radius:24px;padding:6px;background:var(--dc,#888)}
+.card .in{background:var(--bg);border-radius:19px;padding:22px clamp(18px,4vw,40px);display:grid;gap:18px}
+.chead{display:flex;align-items:center;gap:12px}
+.val{width:44px;height:44px;border-radius:50%;background:var(--dc);color:#fff;font:800 24px "Baloo 2";display:grid;place-items:center;flex:none}
+.dom{font-weight:800;color:var(--dc);font-size:18px;flex:1}
+.afirm{font:700 clamp(24px,3.6vw,36px)/1.25 Nunito;margin:6px 0}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ans button{font-size:clamp(18px,2.6vw,24px);padding:18px 10px;color:#fff}
+.bV{background:var(--ok)}.bF{background:var(--bad)}
+.ans .q{grid-column:1/-1;margin:0;color:var(--mute);font-weight:700}
+.fb{border-radius:16px;padding:16px 18px;display:grid;gap:8px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))}.fb.bad{background:color-mix(in srgb,var(--bad) 16%,var(--bg))}
+.fb h3{font-size:28px}
+.fb p{margin:0}
+.fb .lab{font-size:14px;font-weight:800;color:var(--mute)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts .btn{flex:1;font-size:20px}
+@media(max-width:700px){#tela-jogo{grid-template-columns:minmax(0,1fr)}.meter{position:static;grid-template-columns:auto 1fr auto;align-items:center}.meter b{grid-column:1/-1}.scale{flex-direction:row;gap:3px}.cell{height:34px;flex:1;font-size:13px}.face{width:56px;height:56px}}
+</style>
+<main class="wrap hide" id="tela-jogo">
+ <aside class="meter" aria-label="DolorÔmetro"><b id="m-nome"></b><svg class="face" id="face" viewBox="0 0 100 100" aria-hidden="true"></svg><div class="scale" id="scale"></div><div class="lvl" id="lvl"></div></aside>
+ <section>
+  <div class="top"><span id="prog"></span><span class="vez" id="vez"></span></div>
+  <div class="card" id="card"><div class="in">
+   <div class="chead"><span class="val" id="c-val"></span><span class="dom" id="c-dom"></span><button class="btn2" id="ouvir">Ouvir</button></div>
+   <p class="afirm" id="c-txt"></p>
+   <div class="ans" id="ans"><p class="q" id="ans-q"></p><button class="bV" id="bV">VERDADEIRO</button><button class="bF" id="bF">FALSO</button></div>
+   <div class="fb hide" id="fb"><h3 id="fb-t"></h3><p id="fb-r"></p><p class="lab" id="fb-lab"></p><p id="fb-x"></p></div>
+   <div class="acts"><button class="btn hide" id="prox">Próxima carta</button><button class="btn2" id="pular">Pular carta</button><button class="btn2 hide" id="desfazer">Desfazer</button></div>
+  </div></div>
+ </section>
+</main>
+
+<style>
+#tela-fim{display:grid;gap:20px}
+.hero{background:var(--panel);border-radius:22px;padding:24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.hero h2{font-size:clamp(32px,5vw,50px)}
+.hero .face{width:110px;height:110px}
+.hero p{margin:6px 0 0;font-size:19px}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-weight:700}
+.bar .t{background:var(--panel);border-radius:8px;height:26px;overflow:hidden}
+.bar .f{height:100%;background:var(--dc)}
+.bar span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.err{display:grid;gap:10px;padding:0;list-style:none;margin:0}
+.err li{border-inline-start:6px solid var(--dc);background:var(--panel);border-radius:10px;padding:12px 14px}
+.err small{color:var(--mute);font-weight:700;display:block}
+#tela-fim h3{font-size:28px;margin-bottom:10px}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .t{grid-column:1/-1;grid-row:2}.hero{grid-template-columns:1fr}}
+</style>
+<main class="wrap hide" id="tela-fim">
+ <section class="hero"><svg class="face" id="f-face" viewBox="0 0 100 100" aria-hidden="true"></svg><div><h2 id="f-t"></h2><p id="f-p"></p></div></section>
+ <section><h3>Acertos por domínio</h3><div class="bars" id="f-bars"></div></section>
+ <section id="f-jog-box"><h3>Por jogador</h3><div class="bars" id="f-jog"></div></section>
+ <section><h3 id="f-err-t">Para conversar: afirmativas que o paciente errou</h3><ul class="err" id="f-err"></ul></section>
+ <p class="note">Este resumo orienta a conversa de educação em dor. Não é um escore clínico validado.</p>
+ <div class="acts"><button class="btn" id="novo">Nova partida</button><button class="btn2" id="copiar">Copiar resumo</button><span class="note" id="copiado"></span></div>
+</main>
+
+<script>
+{
+const DATA = [{"id": "ACE-01", "dominio": "ACEITAÇÃO", "valor": 1, "resposta": true, "texto": "Uma pessoa com dor poderia retomar a vida aos poucos.", "explicacao": "Retomar as atividades aos poucos é uma das formas mais seguras de voltar a fazer o que é importante, mesmo com dor."}, {"id": "ACE-02", "dominio": "ACEITAÇÃO", "valor": 1, "resposta": true, "texto": "É possível ter uma vida boa apesar da dor.", "explicacao": "Muitas pessoas com dor crônica têm uma vida com sentido e satisfação. A dor pode estar presente sem ocupar o centro da vida."}, {"id": "ACE-03", "dominio": "ACEITAÇÃO", "valor": 2, "resposta": true, "texto": "É normal ter dias com mais dor e outros com menos dor.", "explicacao": "A dor costuma variar de um dia para o outro, conforme o sono, o estresse, a atividade e o humor. Um dia pior não quer dizer que o quadro piorou."}, {"id": "ACE-04", "dominio": "ACEITAÇÃO", "valor": 1, "resposta": false, "texto": "Uma pessoa com dor só seria feliz se a dor desaparecesse.", "explicacao": "Esperar a dor sumir para ser feliz deixa a vida em espera. Dá para buscar o que traz satisfação enquanto a dor é tratada."}, {"id": "ACE-05", "dominio": "ACEITAÇÃO", "valor": 2, "resposta": true, "texto": "Uma pessoa pode viver bem mesmo com dor.", "explicacao": "Viver bem com dor é possível quando a pessoa volta a fazer o que valoriza e aprende a lidar com os dias difíceis."}, {"id": "ACE-06", "dominio": "ACEITAÇÃO", "valor": 2, "resposta": true, "texto": "O primeiro passo para melhorar é aceitar que a dor está presente na vida.", "explicacao": "Aceitar não é desistir: é reconhecer que a dor está presente e, a partir daí, escolher o que fazer para viver melhor."}, {"id": "ACE-07", "dominio": "ACEITAÇÃO", "valor": 2, "resposta": false, "texto": "A melhor maneira é não aceitar essa dor.", "explicacao": "Lutar o tempo todo contra a dor costuma gerar frustração e mais atenção nela. Aceitar que ela está presente ajuda a seguir em frente."}, {"id": "ACE-08", "dominio": "ACEITAÇÃO", "valor": 1, "resposta": true, "texto": "É importante ter outros objetivos na vida além de controlar a dor.", "explicacao": "Quando controlar a dor vira o único objetivo, a vida fica pequena. Ter outros objetivos, como família, trabalho e lazer, também ajuda a lidar com a dor."}, {"id": "ACE-09", "dominio": "ACEITAÇÃO", "valor": 1, "resposta": true, "texto": "Uma pessoa com dor ainda pode cuidar dos seus afazeres do dia a dia.", "explicacao": "Com ajustes no ritmo e no jeito de fazer, a maioria das pessoas com dor mantém seus afazeres, e isso também ajuda na recuperação."}, {"id": "ANS-01", "dominio": "ANSIEDADE", "valor": 1, "resposta": true, "texto": "Uma pessoa que se sente triste o tempo todo pode aumentar a sua dor.", "explicacao": "Tristeza prolongada deixa o sistema de alarme do corpo mais sensível. Por isso humor e dor costumam andar juntos."}, {"id": "ANS-02", "dominio": "ANSIEDADE", "valor": 2, "resposta": true, "texto": "Tentar melhorar o humor pode ajudar a diminuir a dor.", "explicacao": "Atividades prazerosas, contato com pessoas e cuidado com o humor ajudam o cérebro a baixar o volume da dor."}, {"id": "ANS-03", "dominio": "ANSIEDADE", "valor": 1, "resposta": true, "texto": "Quando a pessoa com dor perde a vontade de começar as coisas, isso pode ser sinal de desânimo e merece atenção.", "texto_original": "A dificuldade de começar algo é um sinal que as coisas não vão bem.", "revisada": true, "explicacao": "Perder a vontade de começar as coisas pode ser sinal de desânimo ou depressão. Vale conversar sobre isso com o profissional de saúde."}, {"id": "ANS-04", "dominio": "ANSIEDADE", "valor": 1, "resposta": false, "texto": "A dor deve ser sempre a maior preocupação da vida da pessoa com dor crônica.", "explicacao": "Quando a dor vira a maior preocupação, a atenção fica presa nela e a dor tende a parecer maior. Outras partes da vida também merecem espaço."}, {"id": "ANS-05", "dominio": "ANSIEDADE", "valor": 1, "resposta": true, "texto": "Uma pessoa com dor deve procurar fazer as coisas que ainda gosta.", "explicacao": "Fazer o que se gosta melhora o humor e ajuda a reduzir a dor. Se for preciso, adapte a forma de fazer em vez de abandonar."}, {"id": "ANS-06", "dominio": "ANSIEDADE", "valor": 2, "resposta": false, "texto": "Uma pessoa com dor já não pode gostar das coisas como antes.", "explicacao": "A dor pode mudar a forma de fazer algumas coisas, mas não tira a capacidade de sentir prazer. Com adaptações, muitas pessoas reencontram o que gostam."}, {"id": "ANS-07", "dominio": "ANSIEDADE", "valor": 1, "resposta": false, "texto": "Uma pessoa com dor deve se sentir culpada pela dor que está sentindo.", "explicacao": "Ninguém tem culpa de sentir dor. A culpa só aumenta o sofrimento; ajuda mais focar no que pode ser feito."}, {"id": "ANS-08", "dominio": "ANSIEDADE", "valor": 1, "resposta": true, "texto": "Uma pessoa com dor deve tentar ficar ativa mesmo quando estiver desanimada.", "explicacao": "Esperar a vontade aparecer para se mexer costuma piorar o desânimo. Começar com pouco, mesmo desanimado, ajuda o humor e a dor."}, {"id": "ANS-09", "dominio": "ANSIEDADE", "valor": 2, "resposta": false, "texto": "O que acontece com uma pessoa que sente dor é uma punição.", "explicacao": "Dor não é castigo. É uma resposta do corpo e do cérebro, influenciada por muitos fatores, e pode ser tratada."}, {"id": "ANS-10", "dominio": "ANSIEDADE", "valor": 1, "resposta": false, "texto": "É normal uma pessoa com dor estar sempre desanimada com tudo.", "explicacao": "Desânimo constante não é parte normal da dor e merece cuidado. Tratar o desânimo costuma ajudar a dor também."}, {"id": "ANS-11", "dominio": "ANSIEDADE", "valor": 2, "resposta": true, "texto": "Os sentimentos podem influenciar a dor e o sono.", "explicacao": "Ansiedade e tristeza mexem com o sono e com a sensibilidade à dor. E dormir mal também aumenta a dor."}, {"id": "ANS-12", "dominio": "ANSIEDADE", "valor": 1, "resposta": false, "texto": "Uma pessoa com dor deve se sentir desapontada com ela mesma.", "explicacao": "Sentir dor não é falha pessoal. Ser gentil consigo mesmo ajuda mais do que se cobrar."}, {"id": "ANS-13", "dominio": "ANSIEDADE", "valor": 1, "resposta": false, "texto": "Uma pessoa com dor se sente pior que as outras pessoas.", "explicacao": "Ter dor não torna ninguém inferior. Cada pessoa tem suas dificuldades e também suas qualidades."}, {"id": "ANS-14", "dominio": "ANSIEDADE", "valor": 2, "resposta": true, "texto": "Uma pessoa com dor não deve se sentir pior que as outras pessoas.", "explicacao": "A dor não diminui o valor de uma pessoa. Comparar-se com os outros costuma piorar o humor e a dor."}, {"id": "ANS-15", "dominio": "ANSIEDADE", "valor": 1, "resposta": true, "texto": "Nem tudo que acontece na vida de uma pessoa com dor é ruim.", "explicacao": "Mesmo com dor há momentos bons, conquistas e pessoas queridas. Notar isso ajuda a equilibrar o humor."}, {"id": "ANS-16", "dominio": "ANSIEDADE", "valor": 2, "resposta": false, "texto": "Uma pessoa com dor crônica se irrita por qualquer motivo.", "explicacao": "A dor pode deixar a pessoa mais irritada em alguns momentos, mas isso não acontece com todo mundo nem o tempo todo."}, {"id": "ANS-17", "dominio": "ANSIEDADE", "valor": 1, "resposta": false, "texto": "Uma pessoa com dor já não gosta de estar com outras pessoas.", "explicacao": "Estar com outras pessoas costuma fazer bem e ajuda a lidar com a dor. O isolamento tende a piorar o humor e a dor."}, {"id": "ANS-18", "dominio": "ANSIEDADE", "valor": 1, "resposta": true, "texto": "Exercícios de relaxamento podem ajudar a melhorar a ansiedade.", "explicacao": "Respiração e relaxamento acalmam o corpo e a mente, reduzem a ansiedade e podem ajudar a diminuir a dor."}, {"id": "ATI-01", "dominio": "ATITUDES", "valor": 1, "resposta": true, "texto": "Uma pessoa com dor consegue influenciar a intensidade da dor que sente.", "explicacao": "Pensamentos, emoções, sono e atividade influenciam a dor. Por isso a pessoa tem como agir sobre o que sente."}, {"id": "ATI-02", "dominio": "ATITUDES", "valor": 1, "resposta": false, "texto": "Uma pessoa com dor sempre terá que tomar medicamentos para aliviar a dor.", "explicacao": "Remédio pode ajudar em alguns momentos, mas não é a única saída. Exercício, sono, manejo do estresse e informação também aliviam a dor."}, {"id": "ATI-03", "dominio": "ATITUDES", "valor": 2, "resposta": false, "texto": "A família deve tratar melhor a pessoa sempre que a ela reclamar de dor.", "explicacao": "Atenção e carinho são importantes, mas quando a família faz tudo a cada queixa, a pessoa tende a ficar mais parada e a dor mais presente."}, {"id": "ATI-04", "dominio": "ATITUDES", "valor": 1, "resposta": false, "texto": "O maior alívio da dor será sempre com o uso de medicamentos.", "explicacao": "Para a dor crônica, exercício, atividade, sono e entender a dor costumam trazer mais resultado. Remédios podem ajudar, mas raramente sozinhos."}, {"id": "ATI-05", "dominio": "ATITUDES", "valor": 1, "resposta": true, "texto": "A ansiedade pode aumentar a intensidade da dor.", "explicacao": "A ansiedade deixa o sistema de alarme mais sensível, e a dor tende a aumentar."}, {"id": "ATI-06", "dominio": "ATITUDES", "valor": 2, "resposta": false, "texto": "Uma pessoa com dor deve buscar a sua completa eliminação da dor.", "explicacao": "Na dor crônica, buscar só a eliminação total costuma gerar frustração. Um objetivo melhor é diminuir a dor e voltar a fazer o que importa."}, {"id": "ATI-07", "dominio": "ATITUDES", "valor": 1, "resposta": false, "texto": "Aqueles que amam devem fazer tudo pela pessoa quando ela sentir dor.", "explicacao": "Apoiar é diferente de fazer tudo pela pessoa. Quem deixa de fazer suas coisas perde força e confiança, e isso piora a dor."}, {"id": "ATI-08", "dominio": "ATITUDES", "valor": 2, "resposta": true, "texto": "Situações de estresse podem aumentar a dor.", "explicacao": "O estresse coloca o corpo em alerta e deixa o sistema de alarme mais sensível, o que aumenta a dor."}, {"id": "ATI-09", "dominio": "ATITUDES", "valor": 1, "resposta": true, "texto": "Exercício e movimento são indicados para as pessoas com dor crônica.", "explicacao": "Exercício e movimento estão entre os tratamentos mais recomendados para dor crônica. O ideal é começar devagar e aumentar aos poucos."}, {"id": "ATI-10", "dominio": "ATITUDES", "valor": 2, "resposta": true, "texto": "Concentrando-se ou relaxando-se é possível diminuir a dor.", "explicacao": "Concentração, distração e relaxamento mudam a forma como o cérebro processa os sinais e podem reduzir a dor."}, {"id": "ATI-11", "dominio": "ATITUDES", "valor": 3, "resposta": false, "texto": "Remédios são os melhores tratamentos para dor crônica.", "explicacao": "Para a dor crônica, exercício, atividade e educação em dor costumam ter mais efeito a longo prazo do que remédios usados sozinhos."}, {"id": "ATI-12", "dominio": "ATITUDES", "valor": 1, "resposta": false, "texto": "A família deve cuidar da pessoa com dor como se ela não pudesse fazer nada sozinha.", "texto_original": "A família cuidar melhor da pessoa que sofre com dor", "revisada": true, "explicacao": "Cuidar não é fazer tudo pela pessoa. Incentivar que ela faça o que consegue ajuda mais na recuperação."}, {"id": "ATI-13", "dominio": "ATITUDES", "valor": 2, "resposta": true, "texto": "Sentimentos de tristeza e depressão podem aumentar a dor.", "explicacao": "Tristeza e depressão deixam o sistema de alarme mais sensível. Cuidar do humor faz parte do tratamento da dor."}, {"id": "ATI-14", "dominio": "ATITUDES", "valor": 1, "resposta": false, "texto": "Se uma pessoa com dor crônica se exercitar a dor vai piorar ainda mais.", "explicacao": "Exercício bem dosado ajuda a reduzir a dor crônica. Um pouco de dor no começo é comum e não significa dano."}, {"id": "ATI-15", "dominio": "ATITUDES", "valor": 1, "resposta": false, "texto": "A dor crônica significa ter algo errado no corpo que impede o movimento.", "explicacao": "Na dor crônica, o sistema de alarme está sensível. A dor não significa que existe algo quebrado impedindo o movimento."}, {"id": "ATI-16", "dominio": "ATITUDES", "valor": 3, "resposta": true, "texto": "É possível controlar a dor mudando a forma de pensar.", "explicacao": "A forma de pensar sobre a dor muda como o cérebro a interpreta. Entender que dor nem sempre é dano já ajuda a diminuí-la."}, {"id": "ATI-17", "dominio": "ATITUDES", "valor": 2, "resposta": true, "texto": "É possível aprender a controlar a dor.", "explicacao": "Com informação e prática, a pessoa aprende estratégias que ajudam a controlar a dor no dia a dia."}, {"id": "ATI-18", "dominio": "ATITUDES", "valor": 1, "resposta": true, "texto": "É possível aprender a lidar com a dor mudando o comportamento.", "explicacao": "Mudar hábitos, como o ritmo das atividades, o sono, o exercício e as pausas, é uma forma eficaz de lidar melhor com a dor."}, {"id": "ATI-19", "dominio": "ATITUDES", "valor": 3, "resposta": false, "texto": "Uma pessoa com dor crônica não pode ter uma vida ativa.", "explicacao": "Pessoas com dor crônica podem e devem ser ativas. A atividade feita de forma gradual ajuda a reduzir a dor."}, {"id": "ATI-20", "dominio": "ATITUDES", "valor": 1, "resposta": false, "texto": "Uma pessoa com dor crônica só irá melhorar com a cura da dor.", "explicacao": "Mesmo sem cura completa, a dor pode diminuir bastante e a vida pode melhorar muito com o tratamento."}, {"id": "ATI-21", "dominio": "ATITUDES", "valor": 1, "resposta": true, "texto": "Há uma forte ligação entre as emoções e a intensidade da dor.", "explicacao": "Emoções e dor são processadas por áreas do cérebro que conversam entre si. Por isso uma influencia a outra."}, {"id": "ATI-22", "dominio": "ATITUDES", "valor": 1, "resposta": true, "texto": "Uma pessoa com dor crônica pode fazer quase tudo basta algumas adaptações.", "explicacao": "Com adaptações no ritmo e na forma de fazer, a pessoa com dor crônica consegue fazer quase tudo que deseja."}, {"id": "ATI-23", "dominio": "ATITUDES", "valor": 2, "resposta": false, "texto": "Se uma pessoa com dor crônica fizer exercícios a dor continuará a piorar.", "explicacao": "Exercício bem orientado tende a diminuir a dor ao longo do tempo. Uma piora no início pode acontecer e costuma passar."}, {"id": "ATI-24", "dominio": "ATITUDES", "valor": 1, "resposta": false, "texto": "Uma pessoa com dor crônica não tem mais nada a fazer para melhorar a dor.", "explicacao": "Sempre há o que fazer: exercício, sono, manejo do estresse, informação e atividades prazerosas ajudam a melhorar."}, {"id": "ATI-25", "dominio": "ATITUDES", "valor": 1, "resposta": true, "texto": "Dormir mal pode ajudar a manter a dor crônica.", "texto_original": "Uma pessoa com dor crônica que dorme mal ajuda a manter seu quadro de dor.", "revisada": true, "explicacao": "Sono ruim deixa o sistema de alarme mais sensível. Cuidar do sono é parte do tratamento da dor."}, {"id": "ATI-26", "dominio": "ATITUDES", "valor": 2, "resposta": true, "texto": "Dormir bem e fazer exercícios podem ajudar a diminuir a dor.", "explicacao": "Sono de qualidade e exercício regular ajudam a regular o sistema de alarme e a produzir substâncias que aliviam a dor."}, {"id": "ATI-27", "dominio": "ATITUDES", "valor": 1, "resposta": true, "texto": "Mesmo com dor, deve-se procurar retomar as atividades do dia a dia.", "explicacao": "Voltar às atividades de forma gradual ajuda a recuperar a confiança e a diminuir a dor."}, {"id": "CAT-01", "dominio": "CATASTROFISMO", "valor": 1, "resposta": false, "texto": "Uma pessoa com dor deve se preocupar o tempo todo com a sua dor.", "explicacao": "Preocupar-se o tempo todo deixa o sistema de alarme mais sensível e aumenta a dor. Dar atenção a outras coisas ajuda."}, {"id": "CAT-02", "dominio": "CATASTROFISMO", "valor": 2, "resposta": true, "texto": "Uma pessoa com dor deve evitar ficar pensando o tempo todo na dor.", "explicacao": "Quanto mais a atenção fica presa na dor, maior ela parece. Ocupar a mente com outras coisas ajuda a diminuí-la."}, {"id": "CAT-03", "dominio": "CATASTROFISMO", "valor": 1, "resposta": false, "texto": "A dor faz com que a pessoa não possa seguir adiante.", "explicacao": "A dor pode exigir adaptações, mas não impede a pessoa de seguir com a vida, os planos e as atividades."}, {"id": "CAT-04", "dominio": "CATASTROFISMO", "valor": 1, "resposta": true, "texto": "Uma pessoa com dor crônica pode fazer muitas coisas.", "explicacao": "Com ajustes, a pessoa com dor crônica pode fazer muitas coisas, e fazer também ajuda a diminuir a dor."}, {"id": "CAT-05", "dominio": "CATASTROFISMO", "valor": 2, "resposta": false, "texto": "A dor crônica sempre é terrível e nunca vai melhorar.", "explicacao": "A dor crônica pode melhorar, e muito, com o tratamento certo. Pensar que ela é sempre terrível costuma aumentar a dor."}, {"id": "CAT-06", "dominio": "CATASTROFISMO", "valor": 2, "resposta": true, "texto": "É possível que a pessoa se sinta melhor mesmo com dor.", "explicacao": "Mesmo com dor, a pessoa pode se sentir melhor: mais disposta, mais ativa e com mais qualidade de vida."}, {"id": "CAT-07", "dominio": "CATASTROFISMO", "valor": 1, "resposta": false, "texto": "Uma pessoa com dor crônica sabe que a dor sempre vai piorar.", "explicacao": "A dor crônica não piora sempre. Muitas pessoas melhoram com o tempo e com tratamento."}, {"id": "CAT-08", "dominio": "CATASTROFISMO", "valor": 2, "resposta": true, "texto": "Ter novos episódios de dor ao longo da vida pode ser normal.", "explicacao": "Ter crises de dor de vez em quando é comum e não quer dizer que algo grave aconteceu. Saber disso ajuda a passar pelas crises com mais calma."}, {"id": "CAT-09", "dominio": "CATASTROFISMO", "valor": 2, "resposta": false, "texto": "O maior desejo de uma pessoa com dor deve ser que a dor desapareça.", "explicacao": "Querer menos dor é natural, mas quando esse é o maior desejo, a vida fica em espera. Viver o que importa também ajuda a dor."}, {"id": "CAT-10", "dominio": "CATASTROFISMO", "valor": 1, "resposta": true, "texto": "É possível aprender a lidar com a dor.", "explicacao": "Lidar com a dor é uma habilidade que se aprende com informação, prática e apoio."}, {"id": "CAT-11", "dominio": "CATASTROFISMO", "valor": 1, "resposta": false, "texto": "Uma pessoa com dor crônica deve ficar pensando o tempo todo na dor.", "explicacao": "Pensar na dor o tempo todo aumenta a atenção sobre ela e a deixa mais intensa."}, {"id": "CAT-12", "dominio": "CATASTROFISMO", "valor": 2, "resposta": true, "texto": "Só porque a dor dura muito tempo não significa que ela é a pior de todas.", "explicacao": "Duração não é gravidade. Dor que dura muito geralmente reflete um alarme sensível, não um dano maior."}, {"id": "CAT-13", "dominio": "CATASTROFISMO", "valor": 2, "resposta": false, "texto": "A dor crônica dura muito tempo e vai cada vez piorar mais.", "explicacao": "Dor de longa duração não tende obrigatoriamente a piorar. Com tratamento, ela costuma diminuir."}, {"id": "CAT-14", "dominio": "CATASTROFISMO", "valor": 1, "resposta": true, "texto": "É normal que em alguns dias a dor possa estar mais forte e em outros mais fraca.", "explicacao": "Oscilações são esperadas. Um dia ruim não significa que o tratamento falhou ou que algo grave aconteceu."}, {"id": "CAT-15", "dominio": "CATASTROFISMO", "valor": 1, "resposta": false, "texto": "Uma dor que dura por muito tempo é muito grave.", "explicacao": "Dor que dura muito tempo costuma estar ligada a um alarme mais sensível, não a uma doença grave."}, {"id": "CAT-16", "dominio": "CATASTROFISMO", "valor": 2, "resposta": true, "texto": "Nem sempre ter dor todos os dias significa que a dor é grave.", "explicacao": "Dor todos os dias geralmente reflete um sistema de alarme sensível, e não uma lesão grave."}, {"id": "CAT-17", "dominio": "CATASTROFISMO", "valor": 1, "resposta": false, "texto": "Não há nada para fazer para diminuir a dor.", "explicacao": "Há muitas formas de diminuir a dor: exercício, sono, relaxamento, informação e atividades prazerosas."}, {"id": "CAT-18", "dominio": "CATASTROFISMO", "valor": 1, "resposta": true, "texto": "Ainda é possível fazer muitas coisas para diminuir a dor.", "explicacao": "Várias estratégias ajudam a diminuir a dor, e combinar algumas delas costuma dar mais resultado."}, {"id": "CIN-01", "dominio": "CINESIOFOBIA", "valor": 1, "resposta": false, "texto": "Uma pessoa com dor deve ter medo de fazer exercícios.", "explicacao": "Exercício é seguro e recomendado para a maioria das pessoas com dor. O medo costuma afastar justamente do que ajuda."}, {"id": "CIN-02", "dominio": "CINESIOFOBIA", "valor": 2, "resposta": true, "texto": "É seguro para uma pessoa com dor crônica fazer exercícios.", "explicacao": "Para a grande maioria das pessoas com dor crônica, exercício é seguro e um dos tratamentos mais eficazes."}, {"id": "CIN-03", "dominio": "CINESIOFOBIA", "valor": 1, "resposta": false, "texto": "Se uma pessoa com dor perdesse o medo dos exercícios a dor aumentaria.", "explicacao": "Perder o medo e voltar a se exercitar costuma diminuir a dor, não aumentar."}, {"id": "CIN-04", "dominio": "CINESIOFOBIA", "valor": 3, "resposta": true, "texto": "É importante perder o medo de fazer exercícios.", "explicacao": "O medo de se mexer leva a ficar parado, e ficar parado mantém a dor. Perder esse medo é parte importante da melhora."}, {"id": "CIN-05", "dominio": "CINESIOFOBIA", "valor": 2, "resposta": false, "texto": "A dor indica sempre que algo muito errado está acontecendo.", "explicacao": "A dor é um alarme, e alarmes podem disparar sem perigo real, principalmente quando estão sensíveis."}, {"id": "CIN-06", "dominio": "CINESIOFOBIA", "valor": 1, "resposta": true, "texto": "Fazer exercícios provavelmente iria aliviar a dor.", "explicacao": "Exercício libera substâncias que aliviam a dor e ajuda a regular o sistema de alarme."}, {"id": "CIN-07", "dominio": "CINESIOFOBIA", "valor": 1, "resposta": false, "texto": "Se a dor aumentar durante uma atividade, o melhor é parar de se mexer de vez.", "texto_original": "As pessoas próximas geralmente não levam a dor a sério.", "revisada": true, "explicacao": "Um aumento leve e passageiro da dor durante a atividade é comum e não indica dano. Ajustar o ritmo é melhor do que parar tudo."}, {"id": "CIN-08", "dominio": "CINESIOFOBIA", "valor": 1, "resposta": false, "texto": "A dor sempre significa que o corpo está machucado.", "explicacao": "Dor não é sinônimo de lesão. Muitas vezes há dor sem nenhum machucado no corpo."}, {"id": "CIN-09", "dominio": "CINESIOFOBIA", "valor": 2, "resposta": true, "texto": "Nem sempre ter dor significa que existe uma lesão.", "explicacao": "É possível ter dor sem lesão, principalmente quando o sistema de alarme está sensível."}, {"id": "CIN-10", "dominio": "CINESIOFOBIA", "valor": 3, "resposta": true, "texto": "Mesmo que o exercício aumente a dor, não significa que é perigoso.", "explicacao": "Um aumento leve da dor durante o exercício é comum e não significa que algo está sendo danificado."}, {"id": "CIN-11", "dominio": "CINESIOFOBIA", "valor": 1, "resposta": true, "texto": "Quando a dor aumenta, não significa que a lesão aumentou.", "explicacao": "Mais dor geralmente significa um alarme mais sensível naquele momento, não que a lesão cresceu."}, {"id": "CIN-12", "dominio": "CINESIOFOBIA", "valor": 2, "resposta": false, "texto": "Uma pessoa com dor deve evitar movimentos desnecessários.", "explicacao": "Evitar movimentos deixa o corpo mais fraco e rígido e o alarme mais sensível. Movimentar-se ajuda."}, {"id": "CIN-13", "dominio": "CINESIOFOBIA", "valor": 1, "resposta": true, "texto": "Uma pessoa com dor pode fazer muitos movimentos do dia a dia.", "explicacao": "A maioria dos movimentos do dia a dia é segura e ajuda a manter o corpo ativo."}, {"id": "CIN-14", "dominio": "CINESIOFOBIA", "valor": 1, "resposta": false, "texto": "Uma pessoa com muita dor deve ter uma lesão muito grave.", "explicacao": "A intensidade da dor não mostra o tamanho da lesão. Dor forte pode acontecer sem lesão grave."}, {"id": "CIN-15", "dominio": "CINESIOFOBIA", "valor": 2, "resposta": true, "texto": "A dor nem sempre tem relação com o tamanho da lesão.", "explicacao": "Lesões pequenas podem doer muito e lesões grandes podem doer pouco. Dor e lesão nem sempre andam juntas."}, {"id": "CIN-16", "dominio": "CINESIOFOBIA", "valor": 1, "resposta": true, "texto": "Embora tenha dor, uma pessoa estaria melhor se estivesse ativa.", "explicacao": "Ficar ativo ajuda a diminuir a dor e a melhorar o humor, o sono e a disposição."}, {"id": "CIN-17", "dominio": "CINESIOFOBIA", "valor": 3, "resposta": false, "texto": "Estar com dor significa que não se deve fazer exercícios.", "explicacao": "É possível, e recomendado, se exercitar com dor, ajustando a intensidade."}, {"id": "CIN-18", "dominio": "CINESIOFOBIA", "valor": 1, "resposta": false, "texto": "A dor sempre avisa que é hora de parar o exercício.", "texto_original": "A dor avisa quando parar o exercício.", "revisada": true, "explicacao": "Um pouco de dor durante o exercício é comum e aceitável. Combine com o profissional quanto de dor é aceitável e ajuste o exercício, sem parar toda vez."}, {"id": "CIN-19", "dominio": "CINESIOFOBIA", "valor": 2, "resposta": true, "texto": "Mesmo sentindo dor a pessoa pode fazer exercícios adaptados.", "explicacao": "Exercícios adaptados ao momento da pessoa são seguros e ajudam a reduzir a dor."}, {"id": "CIN-20", "dominio": "CINESIOFOBIA", "valor": 2, "resposta": true, "texto": "Uma pessoa com dor pode ser ativa fisicamente.", "explicacao": "A atividade física é possível e recomendada para pessoas com dor."}, {"id": "CIN-21", "dominio": "CINESIOFOBIA", "valor": 2, "resposta": false, "texto": "Uma pessoa com dor não deve fazer todas as coisas que as outras pessoas fazem.", "explicacao": "Com ajustes e progressão gradual, a pessoa com dor pode fazer a maioria das coisas que os outros fazem."}, {"id": "CIN-22", "dominio": "CINESIOFOBIA", "valor": 1, "resposta": true, "texto": "Uma pessoa com dor pode fazer muitas coisas que as pessoas sem dor fazem.", "explicacao": "Com adaptações, a pessoa com dor consegue fazer grande parte do que as pessoas sem dor fazem."}, {"id": "CIN-23", "dominio": "CINESIOFOBIA", "valor": 2, "resposta": true, "texto": "Embora esteja com dor, é possível fazer exercícios.", "explicacao": "Dá para se exercitar com dor, adaptando a intensidade, e isso ajuda a reduzi-la."}, {"id": "CIN-24", "dominio": "CINESIOFOBIA", "valor": 2, "resposta": false, "texto": "Ninguém deveria fazer exercícios, quando está com dor.", "explicacao": "Exercício com dor é seguro e recomendado, desde que ajustado ao momento da pessoa."}, {"id": "CIN-25", "dominio": "CINESIOFOBIA", "valor": 1, "resposta": true, "texto": "Uma pessoa com dor pode fazer exercícios de forma gradual.", "explicacao": "Aumentar a atividade aos poucos é a forma mais segura de ganhar força e confiança."}, {"id": "CIN-26", "dominio": "CINESIOFOBIA", "valor": 1, "resposta": false, "texto": "O mais indicado para uma pessoa com dor é o repouso.", "explicacao": "Repouso prolongado deixa o corpo mais fraco e a dor mais duradoura. Manter-se ativo costuma ser melhor."}, {"id": "CIN-27", "dominio": "CINESIOFOBIA", "valor": 2, "resposta": false, "texto": "Só com exame de imagem se sabe se o exercício é seguro.", "explicacao": "Exames de imagem não mostram se o exercício é seguro e muitas vezes mostram alterações que não causam dor."}, {"id": "CON-01", "dominio": "CONHECIMENTO", "valor": 1, "resposta": false, "texto": "Existem 'receptores de dor' que mandam a dor pronta para o cérebro.", "texto_original": "Receptores especiais de dor levam mensagens até o cérebro.", "revisada": true, "explicacao": "Os receptores mandam sinais de perigo, não de dor. Quem decide se haverá dor é o cérebro."}, {"id": "CON-02", "dominio": "CONHECIMENTO", "valor": 2, "resposta": false, "texto": "A dor só ocorre quando estamos machucados.", "explicacao": "Dor pode acontecer sem lesão, e lesão pode acontecer sem dor."}, {"id": "CON-03", "dominio": "CONHECIMENTO", "valor": 1, "resposta": false, "texto": "A intensidade da dor está relacionada ao tamanho da lesão.", "explicacao": "A intensidade da dor depende de muitos fatores além da lesão, como emoções, sono, estresse e experiências anteriores."}, {"id": "CON-04", "dominio": "CONHECIMENTO", "valor": 1, "resposta": true, "texto": "A dor é combinação de fatores biológicos psicológicos e sociais.", "explicacao": "A dor é influenciada pelo corpo, pela mente e pelo ambiente em que a pessoa vive."}, {"id": "CON-05", "dominio": "CONHECIMENTO", "valor": 1, "resposta": true, "texto": "Temos receptores de pressão, químicos e de temperatura no corpo.", "explicacao": "O corpo tem sensores que detectam pressão, substâncias químicas e temperatura e mandam sinais pelos nervos."}, {"id": "CON-06", "dominio": "CONHECIMENTO", "valor": 3, "resposta": true, "texto": "A experiência de dor é uma combinação de mensagens no cérebro.", "explicacao": "A dor é produzida pelo cérebro, que junta muitas informações antes de decidir se a pessoa vai sentir dor."}, {"id": "CON-07", "dominio": "CONHECIMENTO", "valor": 1, "resposta": true, "texto": "Os nervos levam as mensagens dos receptores do corpo até a medula.", "explicacao": "Os nervos levam os sinais dos sensores até a medula, que os envia ao cérebro."}, {"id": "CON-08", "dominio": "CONHECIMENTO", "valor": 2, "resposta": false, "texto": "Os receptores do corpo avisam ao cérebro quando sentir dor.", "explicacao": "Os receptores enviam sinais de perigo, mas é o cérebro que decide se haverá dor."}, {"id": "CON-09", "dominio": "CONHECIMENTO", "valor": 1, "resposta": true, "texto": "A dor é uma experiência de cada pessoa.", "explicacao": "Duas pessoas com o mesmo problema podem sentir dores bem diferentes. A dor é sempre pessoal."}, {"id": "CON-10", "dominio": "CONHECIMENTO", "valor": 1, "resposta": true, "texto": "Na experiência da dor, o cérebro combina pensamentos, memórias e emoções.", "explicacao": "O cérebro usa pensamentos, memórias e emoções para decidir se há perigo e quanta dor produzir."}, {"id": "CON-11", "dominio": "CONHECIMENTO", "valor": 1, "resposta": false, "texto": "A forma que pensamos e o que sentimos não tem influência na dor.", "explicacao": "Pensamentos e emoções influenciam a dor, e muito."}, {"id": "CON-12", "dominio": "CONHECIMENTO", "valor": 2, "resposta": true, "texto": "A dor é o sistema de alarme mais poderoso do nosso corpo.", "explicacao": "A dor funciona como um alarme que protege o corpo. É um sistema muito potente, que às vezes dispara demais."}, {"id": "CON-13", "dominio": "CONHECIMENTO", "valor": 2, "resposta": false, "texto": "Sempre que sentimos dor significa que estamos machucados.", "explicacao": "Dor nem sempre quer dizer machucado. O alarme pode tocar sem dano."}, {"id": "CON-14", "dominio": "CONHECIMENTO", "valor": 1, "resposta": false, "texto": "Quando sentimos dor por muito tempo significa que a lesão não está curada.", "explicacao": "A maioria das lesões cicatriza em semanas ou meses. Dor que continua costuma ser alarme sensível, não lesão aberta."}, {"id": "CON-15", "dominio": "CONHECIMENTO", "valor": 3, "resposta": true, "texto": "Quando sentimos dor por muito tempo nossos sensores podem ficar mais sensíveis.", "explicacao": "Com a dor prolongada, os sensores e o sistema nervoso ficam mais sensíveis e disparam com menos estímulo."}, {"id": "CON-16", "dominio": "CONHECIMENTO", "valor": 1, "resposta": true, "texto": "Quando sentimos dor por muito tempo nosso alarme fica desregulado.", "explicacao": "Na dor crônica, o alarme fica desregulado e dispara mais fácil e mais forte."}, {"id": "CON-17", "dominio": "CONHECIMENTO", "valor": 1, "resposta": true, "texto": "As conexões que acontecem no cérebro podem fazer com que a dor aumente.", "explicacao": "O cérebro pode reforçar as conexões ligadas à dor, aumentando a sensibilidade."}, {"id": "CON-18", "dominio": "CONHECIMENTO", "valor": 3, "resposta": true, "texto": "O cérebro é capaz de produzir substâncias que diminuem a dor.", "explicacao": "O cérebro produz substâncias naturais que reduzem a dor, como as endorfinas."}, {"id": "CON-19", "dominio": "CONHECIMENTO", "valor": 1, "resposta": false, "texto": "O estresse, a falta de sono, a ansiedade não influenciam a dor.", "explicacao": "Estresse, sono ruim e ansiedade aumentam a sensibilidade e influenciam muito a dor."}, {"id": "CON-20", "dominio": "CONHECIMENTO", "valor": 2, "resposta": true, "texto": "O estresse, a falta de sono, a ansiedade desregulam o sistema de alarme.", "explicacao": "Estresse, falta de sono e ansiedade deixam o sistema de alarme mais sensível."}, {"id": "CON-21", "dominio": "CONHECIMENTO", "valor": 1, "resposta": true, "texto": "É possível ter uma lesão grave e não sentir dor.", "explicacao": "Em algumas situações, como no esporte ou em emergências, é possível ter uma lesão grave e não sentir dor na hora."}, {"id": "CON-22", "dominio": "CONHECIMENTO", "valor": 1, "resposta": false, "texto": "Os exames servem para mostrar a quantidade de dor que sentimos.", "explicacao": "Exames mostram estruturas do corpo, não a dor. Alterações nos exames são comuns em pessoas sem dor."}, {"id": "CON-23", "dominio": "CONHECIMENTO", "valor": 2, "resposta": false, "texto": "O cérebro não tem nenhuma participação na dor.", "explicacao": "É o cérebro que produz a dor. Ele participa de toda experiência de dor."}, {"id": "CON-24", "dominio": "CONHECIMENTO", "valor": 1, "resposta": true, "texto": "Substâncias são liberadas quando nos machucamos e deixam os sensores mais sensíveis.", "explicacao": "Quando nos machucamos, o corpo libera substâncias que deixam os sensores mais sensíveis por um tempo, para proteger o local."}, {"id": "CON-25", "dominio": "CONHECIMENTO", "valor": 3, "resposta": true, "texto": "A prática de exercícios faz com que o corpo libere substâncias que diminuem a dor.", "explicacao": "O exercício estimula a liberação de substâncias naturais que aliviam a dor."}, {"id": "CON-26", "dominio": "CONHECIMENTO", "valor": 1, "resposta": false, "texto": "Pessoas que sentem dor por muito tempo não devem fazer exercícios.", "explicacao": "Exercício é recomendado para quem tem dor crônica e ajuda a reduzi-la."}, {"id": "CON-27", "dominio": "CONHECIMENTO", "valor": 1, "resposta": true, "texto": "Práticas de relaxamento podem ajudar a regular o sistema de alarme.", "explicacao": "Relaxamento acalma o sistema nervoso e ajuda a regular o alarme."}];
+const DOM = {
+  "CONHECIMENTO":{n:"Neurofisiologia da dor",c:"#2f8f3a"},
+  "ATITUDES":{n:"Atitudes frente à dor",c:"#9b2f63"},
+  "CINESIOFOBIA":{n:"Cinesiofobia",c:"#e07a10"},
+  "CATASTROFISMO":{n:"Catastrofização",c:"#d33a3a"},
+  "ACEITAÇÃO":{n:"Aceitação",c:"#13897b"},
+  "ANSIEDADE":{n:"Ansiedade e depressão",c:"#2c6aa3"}
+};
+const CARDS = Object.fromEntries(DATA.map(c=>[c.id,c]));
+const COR = i=>`hsl(${120-i*12} 72% ${i>6?46:40}%)`;
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m]);
+let S;
+
+function novoEstado(){return {tela:"setup",cfg:null,deck:[],pos:0,nivel:8,hist:[],rev:false};}
+
+/* ---------- setup ---------- */
+$("doms").innerHTML = Object.entries(DOM).map(([k,d])=>{
+  const n = DATA.filter(c=>c.dominio===k).length;
+  return `<label class="opt"><input type="checkbox" value="${k}" id="d-${k.slice(0,3)}" checked><span class="dot" style="background:${d.c}"></span><span>${d.n}<small>${n} cartas</small></span></label>`;
+}).join("");
+const domsSel = ()=>[...document.querySelectorAll("#doms input:checked")].map(i=>i.value);
+function contar(){
+  const n = DATA.filter(c=>domsSel().includes(c.dominio)).length;
+  $("ncartas").textContent = n ? `${n} cartas na partida` : "Escolha ao menos um domínio";
+  $("go").disabled = !n;
+}
+$("doms").addEventListener("change",contar);
+$("todos").onclick = ()=>{document.querySelectorAll("#doms input").forEach(i=>i.checked=true);contar();};
+$("inicio").oninput = e=>$("inicio-v").textContent=e.target.value;
+document.querySelectorAll("[name=modo]").forEach(r=>r.onchange=()=>$("grupo-box").classList.toggle("hide",$("m-solo").checked));
+contar();
+
+$("go").onclick = ()=>{
+  const cfg = {
+    modo: $("m-solo").checked?"sozinho":"mediado",
+    pers: $("p-oscar").checked?"oscar":"alice",
+    doms: domsSel(),
+    inicio: +$("inicio").value,
+    jog: $("m-solo").checked?[]:$("jogadores").value.split(",").map(s=>s.trim()).filter(Boolean),
+    voz: $("voz").checked
+  };
+  const deck = DATA.filter(c=>cfg.doms.includes(c.dominio)).map(c=>c.id);
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  S = {tela:"intro",cfg,deck,pos:0,nivel:cfg.inicio,hist:[],rev:false};
+  render();
+  if(cfg.voz) falar($("intro-p").textContent);
+};
+
+/* ---------- voz ---------- */
+const temVoz = "speechSynthesis" in window;
+function falar(t){
+  if(!temVoz) return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";u.rate=.92;
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith("pt"));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}
+}
+if(!temVoz){$("voz").closest("label").classList.add("hide");$("ouvir").classList.add("hide");$("intro-ouvir").classList.add("hide");}
+
+/* ---------- rosto e escala ---------- */
+function rosto(svg,n){
+  const c = COR(n), k = (5-n)/5; // +1 feliz, -1 dor
+  const my = 70, ctl = my + k*20;
+  const sob = n>=7 ? `<path d="M30 34 L42 39 M70 34 L58 39" stroke="#1b1d21" stroke-width="5" stroke-linecap="round"/>` : "";
+  svg.innerHTML = `<circle cx="50" cy="50" r="46" fill="${c}"/>${sob}<circle cx="36" cy="45" r="6" fill="#1b1d21"/><circle cx="64" cy="45" r="6" fill="#1b1d21"/><path d="M30 ${my} Q50 ${ctl} 70 ${my}" fill="none" stroke="#1b1d21" stroke-width="6" stroke-linecap="round"/>`;
+}
+$("scale").innerHTML = Array.from({length:11},(_,i)=>`<div class="cell" style="background:${COR(i)}">${i}</div>`).join("");
+
+/* ---------- textos ---------- */
+const P = ()=>S.cfg.pers==="oscar"
+  ? {nome:"Sr. Oscar",ele:"Ele",o:"o",ajude:"ajudá-lo"}
+  : {nome:"Dona Alice",ele:"Ela",o:"a",ajude:"ajudá-la"};
+const jogadorDa = i=>S.cfg.jog.length?S.cfg.jog[i%S.cfg.jog.length]:"";
+
+/* ---------- jogo ---------- */
+function responder(v){
+  if(S.rev) return;
+  const c = CARDS[S.deck[S.pos]], ok = v===c.resposta;
+  const bruto = ok?-c.valor:c.valor, antes = S.nivel;
+  S.nivel = Math.max(0,Math.min(10,S.nivel+bruto));
+  S.hist.push({id:c.id,resp:v,ok,bruto,antes,j:jogadorDa(S.pos)});
+  S.rev = true; render();
+}
+$("bV").onclick = ()=>responder(true);
+$("bF").onclick = ()=>responder(false);
+$("prox").onclick = avancar;
+$("pular").onclick = ()=>{S.hist.push({id:S.deck[S.pos],pulou:true,antes:S.nivel,j:jogadorDa(S.pos)});avancar();};
+function avancar(){S.pos++;S.rev=false;if(S.pos>=S.deck.length)S.tela="fim";render();lerCarta();}
+$("desfazer").onclick = ()=>{
+  const h = S.hist.pop(); if(!h) return;
+  S.nivel = h.antes;
+  if(S.rev){S.rev=false;} else {S.pos--;S.rev=false;}
+  render();
+};
+$("intro-go").onclick = ()=>{S.tela="jogo";render();lerCarta();};
+$("intro-ouvir").onclick = ()=>falar($("intro-p").textContent);
+$("ouvir").onclick = ()=>falar($("c-txt").textContent);
+$("sair").onclick = ()=>{S.tela="fim";S.rev=false;render();};
+$("novo").onclick = ()=>{S=novoEstado();render();};
+function lerCarta(){if(S.tela==="jogo"&&S.cfg.voz)falar(CARDS[S.deck[S.pos]].texto);}
+
+/* ---------- resumo ---------- */
+function resumo(){
+  const resp = S.hist.filter(h=>!h.pulou);
+  const porDom = S.cfg.doms.map(k=>{const r=resp.filter(h=>CARDS[h.id].dominio===k);return {k,ac:r.filter(h=>h.ok).length,n:r.length};});
+  const porJog = S.cfg.jog.map(j=>{const r=resp.filter(h=>h.j===j);return {k:j,ac:r.filter(h=>h.ok).length,n:r.length};});
+  const erros = resp.filter(h=>!h.ok);
+  const mov = resp.reduce((s,h)=>s+h.bruto,0);
+  return {resp,porDom,porJog,erros,mov};
+}
+$("copiar").onclick = async ()=>{
+  const r = resumo(), p = P();
+  const linhas = [`DolorÔmetro · ${p.nome} · início ${S.cfg.inicio} → final ${S.nivel}`,
+    `Respondidas: ${r.resp.length} de ${S.deck.length}`, "",
+    "Acertos por domínio:", ...r.porDom.map(d=>`- ${DOM[d.k].n}: ${d.ac}/${d.n}`),
+    ...(r.porJog.length?["","Por jogador:",...r.porJog.map(d=>`- ${d.k}: ${d.ac}/${d.n}`)]:[]),
+    "","Afirmativas erradas:", ...r.erros.map(h=>{const c=CARDS[h.id];return `- [${DOM[c.dominio].n}]${h.j?" ("+h.j+")":""} ${c.texto} → correta: ${c.resposta?"VERDADEIRO":"FALSO"}`;})];
+  try{await navigator.clipboard.writeText(linhas.join("\n"));$("copiado").textContent="Resumo copiado.";}
+  catch(e){$("copiado").textContent="Não foi possível copiar neste navegador.";}
+};
+
+/* ---------- render ---------- */
+function barra(d,cor){const pc=d.n?Math.round(d.ac/d.n*100):0;
+  return `<div class="bar" style="--dc:${cor}"><span>${esc(d.nome)}</span><div class="t"><div class="f" style="width:${pc}%"></div></div><span>${d.ac}/${d.n}</span></div>`;}
+
+function render(){
+  for(const t of ["setup","intro","jogo","fim"]) $("tela-"+t).classList.toggle("hide",S.tela!==t);
+  $("sair").classList.toggle("hide",S.tela!=="jogo");
+  if(S.tela==="setup"){contar();return;}
+  const p = P();
+  if(S.tela==="intro"){
+    $("intro-t").textContent = p.o==="a"?`Esta é a ${p.nome}`:`Este é o ${p.nome}`;
+    $("intro-p").textContent = `${p.ele} está com uma dor muito intensa. Quando perguntaram sobre a sua dor, ${p.ele.toLowerCase()} disse que ela tem intensidade ${S.cfg.inicio} numa escala de 0 a 10. Essa dor está limitando muito as suas atividades do dia a dia, e ${p.ele.toLowerCase()} tem muitas dúvidas sobre como diminuir a dor e voltar a fazer suas atividades. Você pode ${p.ajude} respondendo se cada afirmação é verdadeira ou falsa. A cada acerto, a dor d${p.o} ${p.nome} diminui.`;
+    return;
+  }
+  if(S.tela==="jogo"){
+    const c = CARDS[S.deck[S.pos]], d = DOM[c.dominio], med = S.cfg.modo==="mediado";
+    $("m-nome").textContent = p.nome;
+    rosto($("face"),S.nivel);
+    document.querySelectorAll("#scale .cell").forEach((e,i)=>e.classList.toggle("on",i===S.nivel));
+    $("lvl").textContent = S.nivel;
+    $("prog").textContent = `Carta ${S.pos+1} de ${S.deck.length}`;
+    const j = jogadorDa(S.pos); $("vez").textContent = j?`Vez de ${j}`:"";
+    $("card").style.setProperty("--dc",d.c);
+    $("c-val").textContent = c.valor; $("c-dom").textContent = d.n; $("c-txt").textContent = c.texto;
+    $("ans").classList.toggle("hide",S.rev);
+    $("ans-q").textContent = med?"O que o paciente respondeu?":"Esta afirmação é verdadeira ou falsa?";
+    $("fb").classList.toggle("hide",!S.rev);
+    $("prox").classList.toggle("hide",!S.rev);
+    $("pular").classList.toggle("hide",S.rev||!med);
+    $("desfazer").classList.toggle("hide",!med||!S.hist.length);
+    $("prox").textContent = S.pos+1>=S.deck.length?"Ver resultado":"Próxima carta";
+    if(S.rev){
+      const h = S.hist[S.hist.length-1], fb=$("fb");
+      fb.className = "fb "+(h.ok?"ok":"bad");
+      $("fb-t").textContent = h.ok?`Acertou! A dor desce ${c.valor} ${c.valor>1?"casas":"casa"}.`:`Não foi dessa vez. A dor sobe ${c.valor} ${c.valor>1?"casas":"casa"}.`;
+      $("fb-r").textContent = `A afirmação é ${c.resposta?"VERDADEIRA":"FALSA"}.`;
+      $("fb-lab").textContent = med?"Para conversar com o paciente":"Por quê?";
+      $("fb-x").textContent = c.explicacao||"";
+    }
+    return;
+  }
+  if(S.tela==="fim"){
+    const r = resumo(), venceu = S.nivel<S.cfg.inicio;
+    rosto($("f-face"),S.nivel);
+    $("f-t").textContent = venceu?`Você ajudou ${p.nome}!`:(r.resp.length?`${p.nome} ainda precisa de ajuda`:"Partida encerrada");
+    const extra = r.mov< -(S.cfg.inicio) ? ` As respostas certas teriam descido ${-r.mov} casas: mais do que a escala comporta.`:"";
+    $("f-p").textContent = `A dor começou em ${S.cfg.inicio} e terminou em ${S.nivel}. Foram ${r.resp.length} cartas respondidas de ${S.deck.length}.${extra}`;
+    $("f-bars").innerHTML = r.porDom.map(d=>barra({...d,nome:DOM[d.k].n},DOM[d.k].c)).join("");
+    $("f-jog-box").classList.toggle("hide",!r.porJog.length);
+    $("f-jog").innerHTML = r.porJog.map(d=>barra({...d,nome:d.k},"var(--sup)")).join("");
+    $("f-err-t").textContent = r.erros.length?(S.cfg.modo==="mediado"?"Para conversar: afirmativas que o paciente errou":"Afirmativas para rever"):"Nenhuma afirmativa errada";
+    $("f-err").innerHTML = r.erros.map(h=>{const c=CARDS[h.id];
+      return `<li style="--dc:${DOM[c.dominio].c}"><small>${esc(DOM[c.dominio].n)}${h.j?" · "+esc(h.j):""} · correta: ${c.resposta?"VERDADEIRO":"FALSO"}</small>${esc(c.texto)}${c.explicacao?`<br><small style="font-weight:600">${esc(c.explicacao)}</small>`:""}</li>`;}).join("");
+  }
+}
+
+window.claude?.hot?.snapshot?.(()=>S);
+const start = d=>{S = (d&&d.tela)?d:novoEstado(); render();};
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data??{});
+}
+</script>
 </body>
 </html>
