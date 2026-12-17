@@ -6,7 +6,7 @@ Cartas de verdadeiro ou falso em 6 domínios movem um marcador numa escala de do
 - **Com o profissional:** ele registra as respostas do paciente ou do grupo (jogadores opcionais, pular, desfazer).
 - **Sozinho:** o paciente responde e lê uma explicação após cada carta.
 - Resumo final com acertos por domínio, por jogador e afirmativas erradas. Nada é salvo nem enviado.
-- Idiomas: português, inglês, espanhol, francês e alemão (botões no topo; a escolha fica lembrada no navegador).
+- Idiomas: português, inglês, espanhol, francês, alemão e italiano (botões no topo; a escolha fica lembrada no navegador).
 
 Página estática em um único arquivo (`index.html`), sem servidor nem dependências.
 
@@ -18,14 +18,14 @@ GitHub Pages: *Settings → Pages → Deploy from a branch → `main` / root*.
 |---|---|
 | `dados/cartas.json` | Cartas originais em português (domínio, valor, resposta) |
 | `dados/explicacoes.json` | Revisões de texto e explicações em português |
-| `traducoes/en.json`, `es.json`, `fr.json`, `de.json` | Cartas e explicações traduzidas: `"ID": [texto, explicação]` |
-| `traducoes/ui.json` | Textos das telas nos 5 idiomas |
+| `traducoes/en.json`, `es.json`, `fr.json`, `de.json`, `it.json` | Cartas e explicações traduzidas: `"ID": [texto, explicação]` |
+| `traducoes/ui.json` | Textos das telas nos 6 idiomas |
 | `jogo.js`, `template.html` | Lógica e layout do jogo |
 
 1. Edite os arquivos acima.
 2. Rode `python3 build.py`: ele gera o `index.html` e acusa carta ou texto faltando em algum idioma.
 3. Faça commit de tudo, incluindo o `index.html`.
 
-Ao mudar uma carta ou explicação em português, atualize a mesma carta nos 4 arquivos de tradução.
+Ao mudar uma carta ou explicação em português, atualize a mesma carta nos 5 arquivos de tradução.
 
 > As explicações, as 6 revisões de cartas e todas as traduções são rascunho e aguardam validação do PED e revisão por falantes nativos da área da saúde.
