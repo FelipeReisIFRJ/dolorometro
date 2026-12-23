@@ -25,6 +25,7 @@ function setLang(l){
   if(S) S.lang = l;
   document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
   document.querySelectorAll("[data-ip]").forEach(e=>e.placeholder=t(e.dataset.ip));
+  $("lic-a").href = t("lic_url");
   document.querySelectorAll("#langs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));
   desenharDoms();
   if(temVoz) speechSynthesis.cancel();

@@ -29,3 +29,11 @@ GitHub Pages: *Settings → Pages → Deploy from a branch → `main` / root*.
 Ao mudar uma carta ou explicação em português, atualize a mesma carta nos 5 arquivos de tradução.
 
 > As explicações, as 6 revisões de cartas e todas as traduções são rascunho e aguardam validação do PED e revisão por falantes nativos da área da saúde.
+
+## Licença
+© 2026 Equipe do PED · Pesquisa em Dor. Distribuído sob a licença
+[Creative Commons Atribuição-NãoComercial 4.0 Internacional (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br):
+uso, cópia, adaptação e redistribuição livres, **com citação da autoria** e **sem fins comerciais**.
+Texto completo em [`LICENSE`](LICENSE).
+
+Como citar: *DolorÔmetro digital. Equipe do PED · Pesquisa em Dor, 2026. Licença CC BY-NC 4.0.*

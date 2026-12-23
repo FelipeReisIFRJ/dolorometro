@@ -77,7 +77,10 @@
    "CATASTROFISMO": "Catastrofização",
    "ACEITAÇÃO": "Aceitação",
    "ANSIEDADE": "Ansiedade e depressão"
-  }
+  },
+  "lic": "© 2026 Equipe do PED · Pesquisa em Dor. Uso livre, com citação da autoria, sem fins comerciais.",
+  "lic_link": "Licença CC BY-NC 4.0",
+  "lic_url": "https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br"
  },
  "en": {
   "nomeLingua": "English",
@@ -157,7 +160,10 @@
    "CATASTROFISMO": "Pain catastrophizing",
    "ACEITAÇÃO": "Acceptance",
    "ANSIEDADE": "Anxiety and depression"
-  }
+  },
+  "lic": "© 2026 PED team · Pesquisa em Dor. Free to use with attribution, for non-commercial purposes only.",
+  "lic_link": "Licence CC BY-NC 4.0",
+  "lic_url": "https://creativecommons.org/licenses/by-nc/4.0/deed.en"
  },
  "es": {
   "nomeLingua": "Español",
@@ -237,7 +243,10 @@
    "CATASTROFISMO": "Catastrofización",
    "ACEITAÇÃO": "Aceptación",
    "ANSIEDADE": "Ansiedad y depresión"
-  }
+  },
+  "lic": "© 2026 Equipo del PED · Pesquisa em Dor. Uso libre, citando la autoría, sin fines comerciales.",
+  "lic_link": "Licencia CC BY-NC 4.0",
+  "lic_url": "https://creativecommons.org/licenses/by-nc/4.0/deed.es"
  },
  "fr": {
   "nomeLingua": "Français",
@@ -317,7 +326,10 @@
    "CATASTROFISMO": "Catastrophisme",
    "ACEITAÇÃO": "Acceptation",
    "ANSIEDADE": "Anxiété et dépression"
-  }
+  },
+  "lic": "© 2026 Équipe du PED · Pesquisa em Dor. Utilisation libre, avec mention des auteurs, à des fins non commerciales.",
+  "lic_link": "Licence CC BY-NC 4.0",
+  "lic_url": "https://creativecommons.org/licenses/by-nc/4.0/deed.fr"
  },
  "de": {
   "nomeLingua": "Deutsch",
@@ -397,7 +409,10 @@
    "CATASTROFISMO": "Katastrophisieren",
    "ACEITAÇÃO": "Akzeptanz",
    "ANSIEDADE": "Angst und Depression"
-  }
+  },
+  "lic": "© 2026 PED-Team · Pesquisa em Dor. Freie Nutzung mit Namensnennung, nicht kommerziell.",
+  "lic_link": "Lizenz CC BY-NC 4.0",
+  "lic_url": "https://creativecommons.org/licenses/by-nc/4.0/deed.de"
  },
  "it": {
   "nomeLingua": "Italiano",
@@ -477,6 +492,9 @@
    "CATASTROFISMO": "Catastrofizzazione",
    "ACEITAÇÃO": "Accettazione",
    "ANSIEDADE": "Ansia e depressione"
-  }
+  },
+  "lic": "© 2026 Gruppo PED · Pesquisa em Dor. Uso libero con attribuzione, senza scopi commerciali.",
+  "lic_link": "Licenza CC BY-NC 4.0",
+  "lic_url": "https://creativecommons.org/licenses/by-nc/4.0/deed.it"
  }
 }
